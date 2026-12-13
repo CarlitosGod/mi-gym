@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mi gym</title>
 <meta name="theme-color" content="#16181c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,6 +15,8 @@
 <style>
 :root{color-scheme:dark;--bg:#0f1012;--card:#1a1c20;--ink:#f1f1f1;--mut:#9aa0aa;--line:#2a2d33;--soft:#24272d;--or:#ffa500;--or2:#ff8c00;--dk:#15171c;--up:#5fd394;--down:#ff7a6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.3px}
 button,input,select{font:inherit;color:inherit}
@@ -80,8 +82,8 @@ details p{margin:6px 0}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .st span{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:4px}
 .ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
-.ctl button{border:0;background:var(--soft);font-size:28px;font-weight:700;min-height:62px}
-.ctl button:active{background:var(--or);color:var(--dk)}
+.ctl button{border:0;background:var(--soft);font-size:28px;font-weight:700;min-height:62px;touch-action:none}
+.ctl button.on{background:var(--or);color:var(--dk)}
 .ctl input{border:0;background:none;text-align:center;font-size:25px;padding:0;font-weight:800;width:100%;-moz-appearance:textfield}
 .ctl input::-webkit-inner-spin-button,.ctl input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #addset{width:100%}
@@ -125,6 +127,20 @@ svg .vl{fill:var(--ink);font-size:13px;font-weight:700}
 .bar{height:8px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--or);border-radius:4px}
 .sub{color:var(--mut);font-size:14px;margin:-4px 0 10px}
+.bodyin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end}
+.bodyin .fl input{min-height:66px;font-size:22px;font-weight:700;text-align:center}
+.bmi{margin:16px 0 6px;display:grid;gap:8px}
+.bmi .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bmi .top b{font-size:40px;font-weight:800;line-height:1}
+.bmi .top span{font-weight:700;font-size:17px}
+.bmi p{margin:0;font-size:15px}
+.scale{position:relative;height:12px;border-radius:6px;display:flex;overflow:hidden;margin-top:6px}
+.scale i{display:block;height:100%}
+.mk{position:relative;height:16px}
+.mk i{position:absolute;top:0;width:4px;height:16px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.lbl{position:relative;height:16px;font-size:12px;color:var(--mut)}
+.lbl span{position:absolute;transform:translateX(-50%)}.lbl span:first-child{transform:none}.lbl span:last-child{transform:translateX(-100%)}
+.hist button>span:first-child{white-space:nowrap}
 .bk{display:flex;gap:8px;flex-wrap:wrap}
 .bk label{display:inline-flex;align-items:center;cursor:pointer}
 .bk input{position:absolute;opacity:0;width:1px;height:1px}
@@ -237,6 +253,23 @@ dialog h2{font-size:26px}
 </section>
 
 <section id="vProg" hidden>
+  <div class="box">
+    <h3>Peso corporal</h3>
+    <div class="bodyin">
+      <label class="fl"><span>Estatura (cm)</span><input id="hcm" type="number" inputmode="decimal" placeholder="175" min="100" max="250"></label>
+      <div class="st"><span>Peso de hoy (kg)</span><div class="ctl"><button data-s="bw" data-d="-1" aria-label="Bajar peso corporal">−</button><input id="bw" type="number" inputmode="decimal" step="any" aria-label="Peso corporal"><button data-s="bw" data-d="1" aria-label="Subir peso corporal">+</button></div></div>
+    </div>
+    <button class="primary" id="bwSave" style="width:100%;margin-top:12px">Guardar peso de hoy</button>
+    <div class="bmi" id="bmi"></div>
+    <svg class="ch" id="bChart"></svg>
+    <div class="hist" id="bHist" style="margin-top:8px"></div>
+    <details>
+      <summary>¿Cómo se calcula?</summary>
+      <p>El IMC es tu peso en kilos dividido entre tu estatura en metros al cuadrado. Para adultos, la Organización Mundial de la Salud usa estos cortes: menos de 18,5 es bajo peso, de 18,5 a 24,9 es peso normal, desde 25 es sobrepeso y desde 30 es obesidad.</p>
+      <p>Si entrenas fuerza, ten en cuenta que el IMC no separa músculo de grasa. Con bastante masa muscular puede salir en sobrepeso aunque tengas poca grasa. La medida de la cintura o un análisis de composición corporal completan el cuadro.</p>
+      <p>OMS, Obesidad y sobrepeso: <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">who.int</a></p>
+    </details>
+  </div>
   <div class="kpis" id="kpis"></div>
   <div class="two">
     <div class="box"><h3>Volumen por semana</h3><p class="sub">Peso × repeticiones de las máquinas de fuerza, últimas 12 semanas</p><svg class="ch" id="wChart"></svg></div>
@@ -366,7 +399,7 @@ const Q=[
 ];
 
 const KEY='migym-v1';
-const S={m:new Map(),l:new Map(),tab:'maq',cur:null,grp:'Todas',metric:'max',draft:{},date:null,editing:null,fic:'banca',fcol:COLS[0][0],ftipo:'peso',qi:0,month:null,day:null,live:null};
+const S={m:new Map(),l:new Map(),tab:'maq',cur:null,grp:'Todas',metric:'max',draft:{},date:null,editing:null,fic:'banca',fcol:COLS[0][0],ftipo:'peso',qi:0,month:null,day:null,live:null,body:{h:null,w:{}}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -377,11 +410,11 @@ const short=n=>Math.abs(n)>=10000?(n/1000).toLocaleString('es-CO',{maximumFracti
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S.m=new Map(Object.entries(d.m||{}));S.l=new Map(Object.entries(d.l||{}))}}
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S.m=new Map(Object.entries(d.m||{}));S.l=new Map(Object.entries(d.l||{}));if(d.b&&typeof d.b==='object')S.body={h:+d.b.h||null,w:(d.b.w&&typeof d.b.w==='object')?d.b.w:{}}}}
   catch(e){note('No se pudieron leer los datos guardados.')}
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({v:2,m:Object.fromEntries(S.m),l:Object.fromEntries(S.l)}))}
+  try{localStorage.setItem(KEY,JSON.stringify({v:3,m:Object.fromEntries(S.m),l:Object.fromEntries(S.l),b:S.body}))}
   catch(e){note('No se pudo guardar en el celular. Exporta un respaldo.')}
 }
 
@@ -537,7 +570,29 @@ function delSet(i){
 
 /* progreso general */
 const wk=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+function renderBody(){
+  const B=S.body,ent=Object.entries(B.w).filter(([d,v])=>+v>0).sort((a,b)=>a[0]<b[0]?-1:1);
+  const hEl=$('#hcm');if(document.activeElement!==hEl)hEl.value=B.h||'';
+  const bwEl=$('#bw');if(document.activeElement!==bwEl&&!hold)bwEl.value=B.w[today()]||(ent.length?ent.at(-1)[1]:70);
+  $('#bwSave').textContent=B.w[today()]?'Actualizar peso de hoy':'Guardar peso de hoy';
+  const last=ent.at(-1),h=(+B.h||0)/100,box=$('#bmi');
+  if(!last){box.innerHTML='<p class="sub" style="margin:0">Pon tu estatura y guarda tu peso para ver tu IMC.</p>'}
+  else if(!(h>=1&&h<=2.5)){box.innerHTML=`<p>Último peso: <b>${num(+last[1])} kg</b> (${fmtD(last[0])}). Escribe tu estatura para calcular el IMC.</p>`}
+  else{
+    const w=+last[1],bmi=w/(h*h),lo=18.5*h*h,hi=24.9*h*h;
+    const cat=bmi<18.5?['Bajo peso','#4dabf7']:bmi<25?['Peso saludable','#5fd394']:bmi<30?['Sobrepeso','#ffa500']:['Obesidad','#ff7a6b'];
+    const msg=bmi<18.5?`Te faltan ${num(Math.round((lo-w)*10)/10)} kg para entrar al rango saludable.`:bmi<25?'Estás dentro del rango saludable para tu estatura.':`Estás ${num(Math.round((w-hi)*10)/10)} kg por encima del rango saludable.`;
+    const pos=Math.max(0,Math.min(100,(bmi-15)/25*100));
+    box.innerHTML=`<div class="top"><b>${num(Math.round(bmi*10)/10)}</b><span style="color:${cat[1]}">${cat[0]}</span></div>
+    <div><div class="scale"><i style="width:14%;background:#4dabf7"></i><i style="width:26%;background:#5fd394"></i><i style="width:20%;background:#ffa500"></i><i style="width:40%;background:#ff7a6b"></i></div><div class="mk"><i style="left:${pos}%"></i></div><div class="lbl"><span style="left:0">15</span><span style="left:14%">18,5</span><span style="left:40%">25</span><span style="left:60%">30</span><span style="left:100%">40</span></div></div>
+    <p>Con ${num(+B.h)} cm, el rango saludable va de <b>${num(Math.round(lo*10)/10)}</b> a <b>${num(Math.round(hi*10)/10)} kg</b>. ${msg}</p>
+    <p class="sub" style="margin:0">Último registro: ${num(w)} kg, ${fmtD(last[0])}</p>`;
+  }
+  chart($('#bChart'),ent.map(([d,v])=>({x:d,y:+v})),{type:'line',unit:'kg',h:180,empty:'Tu peso aparecerá aquí'});
+  $('#bHist').innerHTML=ent.slice(-8).reverse().map(([d,v])=>`<button data-bd="${esc(d)}"><span>${fmtD(d)}</span><small>${d===today()?'hoy':''}</small><b>${num(+v)} kg <span style="color:var(--mut);font-weight:400;margin-left:8px" data-bdel="${esc(d)}" role="button" aria-label="Borrar">×</span></b></button>`).join('');
+}
 function renderProg(){
+  renderBody();
   const all=[],per=[],car=[];
   for(const[id,m]of S.m){const ss=sessions(id);if(tipoOf(m)==='tiempo'){car.push(...ss);continue}all.push(...ss);if(ss.length)per.push({id,m,ss})}
   const t=today(),thisW=wk(t),pw=pd(thisW);pw.setDate(pw.getDate()-7);const lastW=ymd(pw);
@@ -715,7 +770,7 @@ $('#fdel').addEventListener('click',()=>{
 
 /* respaldo */
 $('#exp').addEventListener('click',async()=>{
-  const txt=JSON.stringify({app:'migym',v:2,fecha:new Date().toISOString(),m:Object.fromEntries(S.m),l:Object.fromEntries(S.l)});
+  const txt=JSON.stringify({app:'migym',v:3,fecha:new Date().toISOString(),m:Object.fromEntries(S.m),l:Object.fromEntries(S.l),b:S.body});
   const name='migym-respaldo-'+today()+'.json';
   try{
     const f=new File([txt],name,{type:'application/json'});
@@ -731,6 +786,7 @@ $('#imp').addEventListener('change',async e=>{
     if(!d||d.app!=='migym'||typeof d.m!=='object'||typeof d.l!=='object')throw 0;
     for(const[k,v]of Object.entries(d.m))S.m.set(k,v);
     for(const[k,v]of Object.entries(d.l))S.l.set(k,v);
+    if(d.b&&typeof d.b==='object'){if(+d.b.h)S.body.h=+d.b.h;if(d.b.w&&typeof d.b.w==='object')Object.assign(S.body.w,d.b.w)}
     save();render();$('#bkmsg').textContent=`Respaldo importado: ${Object.keys(d.m).length} máquinas.`;
   }catch(err){$('#bkmsg').textContent='Ese archivo no parece un respaldo de Mi gym.'}
   e.target.value='';
@@ -749,7 +805,6 @@ $('#mPrev').addEventListener('click',()=>{const[y,m]=S.month.split('-').map(Numb
 $('#mNext').addEventListener('click',()=>{const[y,m]=S.month.split('-').map(Number);S.month=ymd(new Date(y,m,1)).slice(0,7);renderCal()});
 $('#back').addEventListener('click',()=>{S.cur=null;showView(S.tab);render()});
 $('#edit').addEventListener('click',()=>openSheet(S.cur));
-$('.steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)step(b.dataset.s,+b.dataset.d)});
 $('#va').addEventListener('input',e=>{if(S.cur)S.draft[S.cur].a=+e.target.value});
 $('#vb').addEventListener('input',e=>{if(S.cur)S.draft[S.cur].b=+e.target.value});
 $('#advUse').addEventListener('click',e=>{const w=+e.target.dataset.w;$('#va').value=w;if(S.cur)S.draft[S.cur].a=w;e.target.hidden=true});
@@ -758,6 +813,32 @@ $('#addset').addEventListener('click',addSet);
 $('#sets').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delSet(+b.dataset.del)});
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.date=b.dataset.d;S.live=null;$('#date').value=S.date;renderDetail();$('#date').scrollIntoView({block:'center'})}});
 $('#metric').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.metric=b.dataset.m;for(const x of $$('#metric button'))x.setAttribute('aria-pressed',x===b);renderDetail()});
+
+/* botones + y − : un toque = un paso, mantener = paso continuo */
+let hold=null;
+function stepBw(d){const i=$('#bw');i.value=Math.max(0,Math.round(((+i.value||0)+d*.1)*10)/10)}
+function doStep(b){const k=b.dataset.s,d=+b.dataset.d;if(k==='bw')stepBw(d);else step(k,d)}
+function stopHold(){if(hold){clearTimeout(hold.t);hold.b.classList.remove('on');hold=null}}
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.ctl button[data-s]');if(!b||e.button>0)return;
+  e.preventDefault();stopHold();
+  b.classList.add('on');doStep(b);
+  let n=0;const tick=()=>{if(!hold)return;doStep(b);n++;hold.t=setTimeout(tick,n<6?150:n<18?90:45)};
+  hold={b,t:setTimeout(tick,450)};
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+});
+for(const t of['pointerup','pointercancel','lostpointercapture'])document.addEventListener(t,stopHold);
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',stopHold);
+document.addEventListener('touchstart',e=>{if(e.target.closest('.ctl button'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.ctl button'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.ctl button[data-s]');if(b&&e.detail===0)doStep(b)});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+/* peso corporal */
+$('#hcm').addEventListener('change',e=>{const v=Math.round(+e.target.value*10)/10;if(v>=100&&v<=250){S.body.h=v;save()}else{e.target.value=S.body.h||'';note('Escribe la estatura en centímetros, por ejemplo 175.')}renderBody()});
+$('#bwSave').addEventListener('click',()=>{const v=Math.round(+$('#bw').value*10)/10;if(!(v>=25&&v<=350)){note('Revisa el peso.');return}note('');S.body.w[today()]=v;save();renderBody()});
+$('#bHist').addEventListener('click',e=>{const x=e.target.closest('[data-bdel]');if(x){delete S.body.w[x.dataset.bdel];save();renderBody()}});
 
 load();showQuote();render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
