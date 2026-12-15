@@ -1,5 +1,5 @@
 // Cambia este número cada vez que subas una versión nueva de la app
-const VERSION = 'migym-4';
+const VERSION = 'migym-5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
