@@ -256,6 +256,33 @@ dialog h2{font-size:26px}
 .exgrid button svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .exgrid button[aria-pressed=true]{border-color:var(--or);background:var(--bg)}
 .prev{display:flex;align-items:center;gap:12px}
+.hbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.hbtn svg,.hcard>svg{width:22px;height:22px;flex:none}
+.hcard{border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;line-height:1.35}
+.hcard.sick{background:#0f2333;border:1px solid #1d4a6b;color:#cfe6f7}
+.hcard.inj{background:#2a1508;border:1px solid #7a3a12;color:#ffd9c2}
+.hcard.back{background:#122a1c;border:1px solid #24573a;color:#c9f0d8}
+.hcard small{display:block;opacity:.8;font-size:13px}
+.hcard button{border:1px solid currentColor;background:none;color:inherit;border-radius:10px;min-height:40px;padding:0 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.warn{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;background:#ffcc00;color:#15171c;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.warn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffcc00;color:#15171c;vertical-align:-4px;margin-left:6px}
+.wi svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.injbox{border-color:#7a3a12;background:#2a1508}
+.injbox .k{font-size:13px;font-weight:700;color:#ffb38a;margin:0 0 4px}
+.injbox .t{font-size:18px;font-weight:700;margin:0}
+.injbox .d{color:#e8c6b3;font-size:14px;margin:6px 0 0}
+.sickbox{border-color:#1d4a6b;background:#0f2333}
+.sickbox .k{color:#8fc7ee}.sickbox .d{color:#cfe6f7}
+.cal .sick,.week .sick{background:#1d4a6b;color:#cfe6f7}.week .sick b{color:#cfe6f7}
+.hmini{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #1d4a6b;background:#0f2333;color:#cfe6f7;border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.hmini svg{width:20px;height:20px}.hmini b{font-size:13px;white-space:nowrap}
+.hlist{display:grid;gap:2px}
+.hlist div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.hlist svg{width:20px;height:20px}
+.hlist small{display:block;color:var(--mut);font-size:13px}
+.hlist button{border:0;background:none;color:var(--mut);font-size:22px;min-width:40px;min-height:40px}
 .prev .ic{width:64px;border-radius:16px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .acts .del{margin-right:auto;color:var(--down);border-color:var(--down)}
@@ -276,6 +303,7 @@ dialog h2{font-size:26px}
       <button role="tab" data-tab="sem" aria-selected="false">Resumen</button>
       <button role="tab" data-tab="prog" aria-selected="false">Progreso</button>
       <button role="tab" data-tab="cal" aria-selected="false">Calendario</button>
+      <button role="tab" data-tab="perf" aria-selected="false">Perfil</button>
     </nav>
   </div>
 </header>
@@ -287,6 +315,7 @@ dialog h2{font-size:26px}
     <p id="qText"></p>
     <div class="who"><small id="qWho"></small><button id="qNext">Otra frase</button></div>
   </div>
+  <div id="hMini"></div>
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 </section>
@@ -297,6 +326,7 @@ dialog h2{font-size:26px}
     <div class="ic" id="dIc"></div>
     <div><h2 id="dName"></h2><p id="dMeta"></p><p class="best" id="dBest"></p></div>
   </div>
+  <div class="box injbox" id="injBox" hidden></div>
   <div class="box adv" id="adv" hidden>
     <p class="k">Recomendación para hoy</p>
     <p class="t" id="advT"></p>
@@ -352,6 +382,7 @@ dialog h2{font-size:26px}
   <div class="mhead"><button id="wPrev" aria-label="Semana anterior">‹</button><h3 id="wTitle"></h3><button id="wNext" aria-label="Semana siguiente">›</button></div>
   <div class="week" id="wDays"></div>
   <div class="kpis" id="wKpis"></div>
+  <div class="box sickbox" id="wHealth" hidden></div>
   <div class="box" id="wRut" hidden></div>
   <div class="box"><h3>Récords de la semana</h3><div class="rlist" id="wRec"></div></div>
   <div class="box"><h3>Series por grupo muscular</h3><p class="sub">La línea marca 10 series por semana. Más de 10 series semanales por músculo se asociaron con más crecimiento muscular (Schoenfeld y col., 2017).</p><div id="wGrp"></div></div>
@@ -363,6 +394,17 @@ dialog h2{font-size:26px}
 </section>
 
 <section id="vProg" hidden>
+  <div class="box"><h3>Mis récords</h3><p class="sub">Los últimos récords que rompiste</p><div class="rlist" id="recRecent"></div><h3 style="margin-top:18px">Mejor marca por máquina</h3><div class="rlist" id="recBest"></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="box"><h3>Volumen por semana</h3><p class="sub" id="volSub"></p><svg class="ch" id="wChart"></svg></div>
+    <div class="box"><h3>Mejora promedio de fuerza</h3><p class="sub">Cuánto ha subido en promedio tu mejor peso frente al primer registro de cada máquina</p><svg class="ch" id="iChart"></svg></div>
+  </div>
+  <div class="box"><h3>Cardio por semana</h3><p class="sub">Minutos totales de caminadora, bicicleta y demás cardio</p><svg class="ch" id="cChart"></svg></div>
+  <div class="box"><h3>Por máquina</h3><p class="sub">Primer peso máximo → mejor marca</p><div id="plist"></div></div>
+</section>
+
+<section id="vPerf" hidden>
   <div class="box">
     <h3>Peso corporal</h3>
     <div class="bodyin">
@@ -395,14 +437,10 @@ dialog h2{font-size:26px}
       <p><a href="https://www.nice.org.uk/guidance/NG246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity">NICE NG246</a></p>
     </details>
   </div>
-  <div class="box"><h3>Mis récords</h3><p class="sub">Los últimos récords que rompiste</p><div class="rlist" id="recRecent"></div><h3 style="margin-top:18px">Mejor marca por máquina</h3><div class="rlist" id="recBest"></div></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="two">
-    <div class="box"><h3>Volumen por semana</h3><p class="sub" id="volSub"></p><svg class="ch" id="wChart"></svg></div>
-    <div class="box"><h3>Mejora promedio de fuerza</h3><p class="sub">Cuánto ha subido en promedio tu mejor peso frente al primer registro de cada máquina</p><svg class="ch" id="iChart"></svg></div>
-  </div>
-  <div class="box"><h3>Cardio por semana</h3><p class="sub">Minutos totales de caminadora, bicicleta y demás cardio</p><svg class="ch" id="cChart"></svg></div>
-  <div class="box"><h3>Por máquina</h3><p class="sub">Primer peso máximo → mejor marca</p><div id="plist"></div></div>
+  <div class="box"><h3>Gripa y lesiones</h3><p class="sub">Si te enfermas o te lesionas, regístralo aquí. Los días con gripa no cuentan como faltas y los ejercicios que cargan una zona lesionada salen con un símbolo de cuidado.</p>
+    <div id="hState"></div>
+    <div class="hbar"><button class="hbtn" id="btnSick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>Tengo gripa</button><button class="hbtn" id="btnInj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.6 10.6h.01M13.4 13.4h.01M13.4 10.6h.01M10.6 13.4h.01"/></svg>Tengo una lesión</button></div>
+    <h3 style="font-size:17px;margin:14px 0 4px">Historial</h3><div class="hlist" id="hHist"></div></div>
   <div class="box">
     <h3>Respaldo</h3>
     <p class="sub">Tus datos viven en este celular. Guarda un respaldo de vez en cuando, y siempre antes de borrar el ícono o cambiar de teléfono.</p>
@@ -420,7 +458,7 @@ dialog h2{font-size:26px}
   <div class="box">
     <div class="mhead"><button id="mPrev" aria-label="Mes anterior">‹</button><h3 id="mTitle"></h3><button id="mNext" aria-label="Mes siguiente">›</button></div>
     <div class="cal" id="cal"></div>
-    <div class="leg"><span><i style="background:var(--or)"></i>Entrenaste</span><span><i style="border:1px dashed #6b717c"></i>Sin entrenar</span><span><i style="border:2px solid var(--ink)"></i>Hoy</span></div>
+    <div class="leg"><span><i style="background:var(--or)"></i>Entrenaste</span><span><i style="border:1px dashed #6b717c"></i>Sin entrenar</span><span><i style="background:#1d4a6b"></i>Gripa</span><span><i style="border:2px solid var(--ink)"></i>Hoy</span></div>
   </div>
   <div class="box"><h3 id="dayTitle"></h3><div class="dlist" id="dayList"></div></div>
 </section>
@@ -434,6 +472,22 @@ dialog h2{font-size:26px}
   </div>
 </div>
 
+<dialog id="dSick"><form id="fSick" method="dialog">
+  <h2>Tengo gripa</h2>
+  <label class="fl"><span>Desde</span><input type="date" id="sFrom"></label>
+  <div class="fl"><span>Días que crees que no vas a ir</span><div class="seg" id="sDays"><button type="button" data-n="2">2 días</button><button type="button" data-n="3">3 días</button><button type="button" data-n="5">5 días</button><button type="button" data-n="7">Una semana</button></div></div>
+  <div class="box sickbox" style="margin:0"><p class="k" style="font-size:13px;font-weight:700;margin:0 0 4px">La regla del cuello</p><p class="d" style="margin:0;font-size:14px">Si los síntomas son de cuello para arriba (moquera, nariz tapada, estornudos, garganta un poco irritada) y no tienes fiebre, puedes hacer ejercicio suave o moderado, más corto de lo normal. Si tienes fiebre, tos fuerte, pecho congestionado, dolor de cuerpo, mucho cansancio o malestar de estómago, descansa. Fuente: Mayo Clinic.</p></div>
+  <div class="acts"><button type="button" class="ghost" id="sCancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+</form></dialog>
+<dialog id="dInj"><form id="fInj" method="dialog">
+  <h2>Tengo una lesión</h2>
+  <label class="fl"><span>¿Dónde?</span><select id="iZone"></select></label>
+  <div class="fl" id="iSideBox"><span>Lado</span><div class="seg" id="iSide"><button type="button" data-s="izq">Izquierdo</button><button type="button" data-s="der">Derecho</button><button type="button" data-s="ambos">Ambos</button></div></div>
+  <label class="fl"><span>Desde</span><input type="date" id="iFrom"></label>
+  <label class="fl"><span>Nota (opcional)</span><input id="iNote" maxlength="80" placeholder="Ej.: me molestó en el press militar" autocomplete="off"></label>
+  <p class="sub" id="iCount" style="margin:0"></p>
+  <div class="acts"><button type="button" class="ghost" id="iCancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+</form></dialog>
 <dialog id="sheet">
   <form id="mform" method="dialog">
     <h2 id="sTitle">Nueva máquina</h2>
@@ -590,7 +644,7 @@ const ROUT=[
 /* unidades */
 const KG2LB=2.2046226218,CM2IN=1/2.54,KM2MI=0.621371192;
 const S={m:new Map(),l:new Map(),tab:'maq',cur:null,grp:'Todas',metric:null,draft:{},date:null,editing:null,fic:'banca',fcol:COLS[0][0],ftipo:'peso',qi:0,month:null,day:null,live:null,
-  body:{h:null,w:{},med:{}},units:'met',rut:{active:null},rday:null,wk:null,medk:'cintura',timer:null};
+  body:{h:null,w:{},med:{}},units:'met',rut:{active:null},rday:null,wk:null,medk:'cintura',timer:null,hl:{sick:[],inj:[]}};
 const IMP=()=>S.units==='imp';
 const wU=()=>IMP()?'lb':'kg',lU=()=>IMP()?'in':'cm',dU=()=>IMP()?'mi':'km',vU=()=>IMP()?'mph':'km/h';
 const toW=k=>IMP()?k*KG2LB:k,fromW=v=>IMP()?v/KG2LB:v;
@@ -621,6 +675,7 @@ function load(){
       if(d.b&&typeof d.b==='object')S.body={h:+d.b.h||null,w:(d.b.w&&typeof d.b.w==='object')?d.b.w:{},med:(d.b.med&&typeof d.b.med==='object')?d.b.med:{}};
       if(d.u==='imp')S.units='imp';
       if(d.r&&typeof d.r==='object')S.rut={active:ROUT.some(r=>r.id===d.r.active)?d.r.active:null};
+      if(d.h&&typeof d.h==='object')S.hl={sick:Array.isArray(d.h.sick)?d.h.sick.filter(x=>x&&x.from&&x.to):[],inj:Array.isArray(d.h.inj)?d.h.inj.filter(x=>x&&ZONES[x.z]&&x.from):[]};
       migrate();
     }
   }catch(e){note('No se pudieron leer los datos guardados.')}
@@ -635,7 +690,7 @@ function migrate(){
   }
   if(n)S.migrated=n;
 }
-const dump=()=>({m:Object.fromEntries(S.m),l:Object.fromEntries(S.l),b:S.body,u:S.units,r:S.rut});
+const dump=()=>({m:Object.fromEntries(S.m),l:Object.fromEntries(S.l),b:S.body,u:S.units,r:S.rut,h:S.hl});
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify({v:4,...dump()}))}
   catch(e){note('No se pudo guardar en el celular. Exporta un respaldo.')}
@@ -759,6 +814,7 @@ function advice(mid){
   const over=fx?top.every(r=>r>=hi):top.every(r=>r>=hi+1),under=top.filter(r=>r<lo).length>top.length/2;
   const lab=t==='corporal'?'lastre':'peso',wtxt=v=>t==='corporal'?(v?`+${num(v)} ${wU()}`:'sin lastre'):`${num(v)} ${wU()}`;
   const rangoTxt=fx?`${hi} repeticiones`:`tu rango de ${lo} a ${hi}`;
+  if(over&&injFor(m).length)return{w,t:`Mantén ${wtxt(w)}`,d:`Ya pasaste ${rangoTxt}, pero tienes una lesión que afecta este ejercicio. Espera a recuperarte antes de subir el ${lab}.`};
   if(over){const nw=nextUp(m,w);return{w:nw,t:`Sube a ${wtxt(nw)}`,d:`El ${fmtD(last.d)} hiciste ${rr} repeticiones con ${wtxt(w)}, ${fx?'completaste':'por encima de'} ${rangoTxt}. Toca subir el ${lab}.`}}
   if(under){
     if(t==='corporal'&&w===0)return{w:0,t:'Sigue sin lastre',d:`El ${fmtD(last.d)} hiciste ${rr} repeticiones, por debajo de ${rangoTxt}. Suma repeticiones de a poco; si te cuesta mucho, usa banda o la máquina asistida.`};
@@ -778,8 +834,60 @@ function liveMsg(m,w,r){
 function showQuote(){const q=Q[S.qi%Q.length];$('#qText').textContent=q[0];$('#qWho').textContent=`${q[1]} · ${q[2]}`}
 {const d=new Date();S.qi=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%Q.length}
 
+/* gripa y lesiones */
+const THSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>',BDSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.6 10.6h.01M13.4 13.4h.01M13.4 10.6h.01M10.6 13.4h.01"/></svg>';
+const WSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>';
+const ZONES={cuello:['Cuello',0],hombro:['Hombro',1],codo:['Codo',1],muneca:['Muñeca',1],pecho:['Pecho',0],espaldaAlta:['Espalda alta',0],lumbar:['Espalda baja (lumbar)',0],cadera:['Cadera',1],rodilla:['Rodilla',1],tobillo:['Tobillo',1]};
+const FEM=['muneca','cadera','rodilla'];
+const ZMAP={
+ 'press banca':'hombro codo muneca pecho','press banca en maquina':'hombro codo muneca pecho','press con mancuernas':'hombro codo muneca pecho','press inclinado':'hombro codo muneca pecho','press inclinado con mancuernas':'hombro codo muneca pecho','press de pecho en maquina':'hombro codo muneca pecho',
+ 'aperturas':'hombro codo pecho','pec deck':'hombro pecho','cruce de poleas':'hombro pecho','fondos':'hombro codo muneca pecho','flexiones':'hombro codo muneca pecho',
+ 'dominadas':'hombro codo muneca espaldaAlta','jalon al pecho':'hombro codo espaldaAlta','remo con barra':'lumbar espaldaAlta codo hombro','remo con mancuerna':'espaldaAlta codo hombro lumbar','remo sentado en polea':'espaldaAlta codo lumbar','remo en maquina':'espaldaAlta codo','peso muerto':'lumbar cadera rodilla muneca espaldaAlta','pullover en polea':'hombro espaldaAlta','hiperextensiones':'lumbar cadera',
+ 'sentadilla':'rodilla cadera lumbar tobillo','sentadilla frontal':'rodilla cadera lumbar tobillo muneca','sentadilla en smith':'rodilla cadera lumbar','prensa':'rodilla cadera lumbar','hack squat':'rodilla cadera','extension de pierna':'rodilla','curl femoral':'rodilla','peso muerto rumano':'lumbar cadera','zancadas':'rodilla cadera tobillo','sentadilla bulgara':'rodilla cadera tobillo','hip thrust':'cadera lumbar','abductores en maquina':'cadera','aductores en maquina':'cadera','pantorrilla':'tobillo','pantorrilla sentado':'tobillo rodilla',
+ 'press militar':'hombro codo muneca lumbar','press hombro':'hombro codo','press de hombro con mancuernas':'hombro codo muneca','elevaciones laterales':'hombro','elevaciones laterales en polea':'hombro','elevaciones frontales':'hombro','pajaros':'hombro espaldaAlta','deltoide posterior en maquina':'hombro','face pull en polea':'hombro espaldaAlta','encogimientos':'cuello espaldaAlta',
+ 'curl con barra':'codo muneca','curl con mancuernas':'codo muneca','curl martillo':'codo muneca','curl inclinado con mancuernas':'codo hombro','curl predicador':'codo','curl en polea':'codo muneca','extension de triceps en polea':'codo','press frances':'codo muneca','extension de triceps con mancuerna':'codo hombro','fondos en banco':'hombro codo muneca',
+ 'abdomen':'lumbar cuello','crunch en polea':'lumbar cuello','elevacion de piernas colgado':'hombro cadera lumbar','rueda abdominal':'lumbar hombro',
+ 'caminadora':'rodilla tobillo cadera','escaleras':'rodilla tobillo cadera','bicicleta':'rodilla cadera','eliptica':'rodilla cadera tobillo'
+};
+const GZ={Pecho:'hombro codo muneca pecho',Espalda:'espaldaAlta hombro codo lumbar',Piernas:'rodilla cadera tobillo lumbar',Hombros:'hombro codo',Brazos:'codo muneca hombro',Core:'lumbar cadera',Cardio:'rodilla tobillo cadera',Otro:''};
+function zonesOf(m){const z=ZMAP[norm(m&&m.name)]??GZ[m&&m.g]??'';return z?z.split(' '):[]}
+const zoneTxt=i=>{const z=ZONES[i.z];let t=z[0].toLowerCase();if(z[1]&&i.side&&i.side!=='ambos')t+=' '+(FEM.includes(i.z)?(i.side==='izq'?'izquierda':'derecha'):(i.side==='izq'?'izquierdo':'derecho'));if(z[1]&&i.side==='ambos')t+=' (ambos lados)';return t};
+const listY=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const isSick=d=>S.hl.sick.some(x=>d>=x.from&&d<=x.to);
+const activeSick=()=>{const t=today();return S.hl.sick.find(x=>x.from<=t&&x.to>=t)};
+const activeInj=()=>S.hl.inj.filter(x=>!x.to&&x.from<=today());
+const injFor=m=>{const z=zonesOf(m);return activeInj().filter(i=>z.includes(i.z))};
+function sickBack(){
+  const t=today();const last=S.hl.sick.filter(x=>x.to<t&&!x.ack).sort((a,b)=>a.to<b.to?1:-1)[0];
+  if(!last||last.to<addD(t,-4))return null;
+  for(const[,v]of S.l)if(v&&v.d>last.to&&v.d<=t&&Array.isArray(v.sets)&&v.sets.length)return null;
+  return last;
+}
+function renderHealth(){
+  const sk=activeSick(),inj=activeInj();let h='';
+  if(sk)h+=`<div class="hcard sick">${THSVG}<div>Con gripa hasta el ${fmtD(sk.to)}<small>Descansa. Si solo tienes síntomas de nariz y garganta y no hay fiebre, puedes entrenar suave.</small></div><button data-hs="ok">Ya me recuperé</button></div>`;
+  else{const b=sickBack();if(b)h+=`<div class="hcard back">${THSVG}<div>Vuelves de una gripa<small>Las primeras sesiones baja la intensidad y la duración, y sube de a poco según cómo te sientas.</small></div><button data-hs="dismiss">Entendido</button></div>`}
+  for(const i of inj){const n=[...S.m.values()].filter(m=>zonesOf(m).includes(i.z)).length;
+    h+=`<div class="hcard inj">${BDSVG}<div>Lesión en ${esc(zoneTxt(i))}<small>Desde el ${fmtD(i.from)}${i.note?' · '+esc(i.note):''} · ${n} ${n===1?'ejercicio':'ejercicios'} con cuidado</small></div><button data-hi="${esc(i.id)}">Ya sané</button></div>`}
+  $('#hState').innerHTML=h;
+}
+function renderMini(){
+  const sk=activeSick(),inj=activeInj(),bk=!sk&&sickBack(),p=[];
+  if(sk)p.push(`con gripa hasta el ${fmtD(sk.to)}`);
+  if(bk)p.push('vuelves de una gripa, empieza suave');
+  if(inj.length)p.push(`lesión en ${listY(inj.map(zoneTxt))}`);
+  $('#hMini').innerHTML=p.length?`<button class="hmini" data-goto="perf">${sk||bk?THSVG:BDSVG}<span>${esc(cap(p.join(' · ')))}</span><b>Ver en Perfil ›</b></button>`:'';
+}
+function renderHHist(){
+  const items=[...S.hl.sick.map(x=>({...x,k:'s'})),...S.hl.inj.map(x=>({...x,k:'i'}))].sort((a,b)=>a.from<b.from?1:-1);
+  $('#hHist').innerHTML=items.length?items.map(x=>{
+    if(x.k==='s'){const n=Math.round((pd(x.to)-pd(x.from))/864e5)+1;return `<div>${THSVG}<span>Gripa<small>${fmtD(x.from)} al ${fmtD(x.to)} · ${n} ${n===1?'día':'días'}</small></span><button data-hdel="${esc(x.id)}" aria-label="Borrar">×</button></div>`}
+    return `<div>${BDSVG}<span>Lesión en ${esc(zoneTxt(x))}<small>${fmtD(x.from)} ${x.to?'al '+fmtD(x.to):'· sigue activa'}${x.note?' · '+esc(x.note):''}</small></span><button data-hdel="${esc(x.id)}" aria-label="Borrar">×</button></div>`}).join(''):'<p class="sub" style="margin:0">Sin registros. Ojalá siga así.</p>';
+}
+
 /* lista */
 function renderList(){
+  renderMini();
   const ms=[...S.m.entries()].sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'es'));
   const grps=['Todas',...G.filter(g=>ms.some(([,m])=>m.g===g))];
   if(!grps.includes(S.grp))S.grp='Todas';
@@ -797,7 +905,8 @@ function renderList(){
         if(dl)bd=`<span class="badge ${dl>0?'up':'down'}">${dl>0?'▲':'▼'} ${num(Math.abs(toW(dl)))}</span>`;
       }
     }
-    return `<button class="card" data-id="${esc(id)}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}${bd}</div><div class="tx"><h3>${esc(m.name)}</h3><small>${sub}</small></div></button>`;
+    const wn=injFor(m).length?`<span class="warn" title="Cuidado por lesión">${WSVG}</span>`:'';
+    return `<button class="card" data-id="${esc(id)}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}${bd}${wn}</div><div class="tx"><h3>${esc(m.name)}</h3><small>${sub}</small></div></button>`;
   }).join('');
 }
 
@@ -851,15 +960,19 @@ function renderDetail(){
     if(ss.length&&eq==='escalera'&&bp)tx+=` · máximo ${bp} pisos en una sesión`;
     if(ss.length&&eq!=='escalera'&&bk)tx+=` · mayor distancia ${fD(bk)}`;
     if(ss.length&&eq==='cinta'&&des)tx+=` · ${IMP()?num(Math.round(des*3.28084))+' ft':num(Math.round(des))+' m'} de desnivel acumulado`;
-    if(ss.length&&eq==='cinta')tx+=kc?` · unas ${num(Math.round(kc))} kcal estimadas`:' · guarda tu peso corporal en Progreso para estimar calorías';
+    if(ss.length&&eq==='cinta')tx+=kc?` · unas ${num(Math.round(kc))} kcal estimadas`:' · guarda tu peso corporal en Perfil para estimar calorías';
     $('#dBest').textContent=tx;
   }else if(t==='corporal'){
     const bx=ss.reduce((a,s)=>Math.max(a,s.max),0),br=ss.reduce((a,s)=>Math.max(a,s.reps),0);
-    $('#dBest').textContent=ss.length?`Mayor lastre ${bx?'+'+fW(bx):'sin lastre'} · máximo ${br} repeticiones${bwAt(today())?'':' · guarda tu peso corporal en Progreso para calcular el 1RM'}`:'Aún no hay series. Registra la primera abajo.';
+    $('#dBest').textContent=ss.length?`Mayor lastre ${bx?'+'+fW(bx):'sin lastre'} · máximo ${br} repeticiones${bwAt(today())?'':' · guarda tu peso corporal en Perfil para calcular el 1RM'}`:'Aún no hay series. Registra la primera abajo.';
   }else{
     const best=ss.reduce((a,s)=>Math.max(a,s.max),0),be1=ss.reduce((a,s)=>Math.max(a,s.e1),0);
     $('#dBest').textContent=ss.length?`Mejor marca ${fW(best)} · 1RM estimado ${num1(toW(be1))} ${wU()}`:'Aún no hay series. Registra la primera abajo.';
   }
+  {const ib=$('#injBox'),ij=injFor(m),sk=isSick(S.date);
+    if(ij.length){ib.className='box injbox';ib.hidden=false;ib.innerHTML=`<p class="k">Cuidado por lesión</p><p class="t">Este ejercicio carga tu ${esc(listY(ij.map(zoneTxt)))}</p><p class="d">Lesión registrada el ${fmtD(ij[0].from)}. Baja el peso o cámbialo por uno que no moleste, y no subas carga hasta recuperarte. Si duele durante la serie, para. Si en unos días no mejora, consulta a un médico o fisioterapeuta.</p>`}
+    else if(sk){ib.className='box injbox sickbox';ib.hidden=false;ib.innerHTML=`<p class="k">Tienes gripa registrada este día</p><p class="d">Si los síntomas son solo de nariz y garganta y no tienes fiebre, entrena suave y más corto. Si hay fiebre, tos fuerte o dolor de cuerpo, mejor descansa.</p>`}
+    else ib.hidden=true;}
   const a=advice(id);
   $('#adv').hidden=!a;
   if(a){$('#advT').textContent=a.t;$('#advD').textContent=a.d;$('#advUse').dataset.w=a.w;$('#advUse').textContent=t==='corporal'?'Usar este lastre':'Usar este peso';$('#advUse').hidden=rnd(+$('#v0').value)===a.w}
@@ -871,7 +984,7 @@ function renderDetail(){
   if(!sets.length&&prev){rb.hidden=false;rb.textContent=`Repetir sesión anterior (${fmtD(prev.d)}: ${prev.sets.length} ${t==='tiempo'?(prev.sets.length===1?'bloque':'bloques'):(prev.sets.length===1?'serie':'series')})`;rb.dataset.k=prev.k}else rb.hidden=true;
   const MT=metricsOf(m),mt=MT.find(x=>x[0]===S.metric)||MT[0];
   const pts=ss.map(s=>({x:s.d,y:Math.round(mt[2](s)*10)/10})).filter(p=>!(['km','vel','e1','kcal','pisos','ppm'].includes(mt[0])&&!(p.y>0)));
-  chart($('#mChart'),pts,{type:'line',unit:mt[3](),h:210,empty:(mt[0]==='e1'&&t==='corporal')||mt[0]==='kcal'?'Guarda tu peso corporal en Progreso para ver esta gráfica':'La gráfica aparece cuando registres datos'});
+  chart($('#mChart'),pts,{type:'line',unit:mt[3](),h:210,empty:(mt[0]==='e1'&&t==='corporal')||mt[0]==='kcal'?'Guarda tu peso corporal en Perfil para ver esta gráfica':'La gráfica aparece cuando registres datos'});
   $('#hist').innerHTML=ss.length?ss.slice().reverse().map(s=>`<button data-d="${esc(s.d)}"><span>${fmtD(s.d)}</span><small>${s.sets.map(x=>setTxt(m,x)).join(' · ')}</small><b>${t==='tiempo'?num(s.min)+' min':t==='corporal'?s.reps+' reps':fW(s.max)}</b></button>`).join(''):'<p class="sub" style="margin:0">Sin sesiones todavía.</p>';
 }
 function step(i,d){
@@ -959,7 +1072,7 @@ function exRows(r,di){
     const id=findByName(ex[0]),m=id?S.m.get(id):{ic:ex[1],col:COLS[0][0]};
     const cur=id?S.l.get(id+'_'+t):null,n=cur?cur.sets.length:0;
     const rr=ex[5]===ex[6]?ex[5]:`${ex[5]}–${ex[6]}`;
-    return `<button data-r="${r.id}" data-di="${di}" data-ej="${j}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}</div><div><b>${esc(ex[0])}</b><small>${ex[4]} × ${rr}${ex[3]==='corporal'?' · peso corporal':''}${id?'':' · se crea al tocar'}</small></div><em class="${n>=ex[4]?'ok':''}">${n?`${n}/${ex[4]}${n>=ex[4]?' ✓':''}`:''}</em></button>`;
+    return `<button data-r="${r.id}" data-di="${di}" data-ej="${j}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}</div><div><b>${esc(ex[0])}${injFor(id?S.m.get(id):{name:ex[0],g:ex[2]}).length?`<span class="wi" title="Cuidado por lesión">${WSVG}</span>`:''}</b><small>${ex[4]} × ${rr}${ex[3]==='corporal'?' · peso corporal':''}${id?'':' · se crea al tocar'}</small></div><em class="${n>=ex[4]?'ok':''}">${n?`${n}/${ex[4]}${n>=ex[4]?' ✓':''}`:''}</em></button>`;
   }).join('');
 }
 function renderRut(){
@@ -989,7 +1102,7 @@ function allSessions(){
   const out=[];for(const[id,m]of S.m)for(const s of sessions(id))out.push({...s,id,m,t:tipoOf(m)});return out;
 }
 function renderProg(){
-  renderBody();renderMed();renderRec();
+  renderRec();
   const A=allSessions(),str=A.filter(s=>s.t!=='tiempo'),car=A.filter(s=>s.t==='tiempo');
   const per=[];for(const[id,m]of S.m)if(tipoOf(m)==='peso'){const ss=sessions(id);if(ss.length)per.push({id,m,ss})}
   const t=today(),thisW=wk(t),lastW=addD(thisW,-7),c30=addD(t,-29);
@@ -1091,7 +1204,9 @@ function renderSem(){
   const A=allSessions(),inW=s=>s.d>=ws&&s.d<=we,inP=s=>s.d>=pws&&s.d<=pwe;
   const W=A.filter(inW),P=A.filter(inP);
   const days=new Set(W.map(s=>s.d)),pdays=new Set(P.map(s=>s.d));
-  $('#wDays').innerHTML=['L','M','X','J','V','S','D'].map((n,i)=>{const d=addD(ws,i);return `<div class="${days.has(d)?'tr':''}">${n}<b>${pd(d).getDate()}</b></div>`}).join('');
+  $('#wDays').innerHTML=['L','M','X','J','V','S','D'].map((n,i)=>{const d=addD(ws,i);return `<div class="${days.has(d)?'tr':isSick(d)?'sick':''}">${n}<b>${pd(d).getDate()}</b></div>`}).join('');
+  {const sd=[0,1,2,3,4,5,6].map(i=>addD(ws,i)).filter(d=>isSick(d)&&d<=t).length,ij=S.hl.inj.filter(i=>i.from<=we&&(!i.to||i.to>=ws)),wh=$('#wHealth');
+    if(sd||ij.length){wh.hidden=false;wh.innerHTML=`<h3>Salud</h3>${sd?`<p style="margin:0 0 6px">Estuviste con gripa ${sd} ${sd===1?'día':'días'}. Esos días no cuentan como faltas en tu racha.</p>`:''}${ij.map(i=>`<p style="margin:0 0 6px">Lesión en ${esc(zoneTxt(i))}${i.to?' (sanaste el '+fmtD(i.to)+')':' · sigue activa'}.</p>`).join('')}`}else wh.hidden=true}
   const sets=W.filter(s=>s.t!=='tiempo').reduce((x,s)=>x+s.sets.length,0),psets=P.filter(s=>s.t!=='tiempo').reduce((x,s)=>x+s.sets.length,0);
   const vol=W.filter(s=>s.t!=='tiempo').reduce((x,s)=>x+s.vol,0),pvol=P.filter(s=>s.t!=='tiempo').reduce((x,s)=>x+s.vol,0);
   const cmin=W.filter(s=>s.t==='tiempo').reduce((x,s)=>x+s.min,0);
@@ -1104,7 +1219,8 @@ function renderSem(){
   ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
   const ar=ROUT.find(r=>r.id===S.rut.active),wr=$('#wRut');
   if(ar){const done=ar.days.filter((_,i)=>ar.days[i].ex.some(ex=>{const id=findByName(ex[0]);return id&&sessions(id).some(s=>s.d>=ws&&s.d<=we)})).length;
-    wr.hidden=false;wr.innerHTML=`<h3>${esc(ar.name)}</h3><p style="margin:0">Hiciste <b>${Math.min(days.size,ar.per)}</b> de los ${ar.per} días que pide la rutina${done<ar.days.length?`, y te faltó pasar por ${ar.days.length-done} de sus ${ar.days.length} entrenamientos`:''}.</p><div class="bar" style="height:10px;margin-top:10px"><i style="width:${Math.min(100,days.size/ar.per*100)}%"></i></div>`}
+    const sdw=[0,1,2,3,4,5,6].map(i=>addD(ws,i)).filter(d=>isSick(d)&&d<=t&&!days.has(d)).length;
+    wr.hidden=false;wr.innerHTML=`<h3>${esc(ar.name)}</h3><p style="margin:0">Hiciste <b>${Math.min(days.size,ar.per)}</b> de los ${ar.per} días que pide la rutina${sdw?` (estuviste ${sdw} ${sdw===1?'día':'días'} con gripa)`:''}${done<ar.days.length?`, y te faltó pasar por ${ar.days.length-done} de sus ${ar.days.length} entrenamientos`:''}.</p><div class="bar" style="height:10px;margin-top:10px"><i style="width:${Math.min(100,days.size/ar.per*100)}%"></i></div>`}
   else wr.hidden=true;
   const ev=recHistory().filter(e=>e.d>=ws&&e.d<=we);
   $('#wRec').innerHTML=ev.length?ev.map(recRow).join(''):'<p class="sub" style="margin:0">Esta semana no hubo récords. La próxima puede ser.</p>';
@@ -1117,7 +1233,7 @@ function renderSem(){
   $('#wBest').innerHTML=best?`<button class="rrow" data-id="${esc(best.id)}"><div class="ic" ${tile(best.m)}>${icSVG(best.m.ic)}</div><div><b>${esc(best.m.name)}</b><small>${fW(best.b)} → ${fW(best.a)}</small></div><b class="${best.pc>0?'up':best.pc<0?'down':''}">${best.pc>0?'+':''}${num1(best.pc)}%</b></button>`:'<p class="sub" style="margin:0">Necesitas sesiones de semanas anteriores para comparar.</p>';
   const be=Object.entries(S.body.w).filter(([d,v])=>+v>0).sort((a,b)=>a[0]<b[0]?-1:1);
   const lw=be.filter(([d])=>d<=we).at(-1),pw=be.filter(([d])=>d<ws).at(-1)||be.find(([d])=>d>=ws&&d<=we&&lw&&d<lw[0]);
-  $('#wBody').innerHTML=lw&&lw[0]>=ws?`<p style="margin:0;font-size:28px;font-weight:800">${fW(+lw[1])}</p><p class="sub" style="margin:4px 0 0">${pw?`${+lw[1]-+pw[1]>0?'Subiste':'Bajaste'} ${num1(Math.abs(toW(+lw[1]-+pw[1])))} ${wU()} frente al ${fmtD(pw[0])}`:'Primer registro'}</p>`:'<p class="sub" style="margin:0">No registraste tu peso esta semana. Lo puedes hacer en Progreso.</p>';
+  $('#wBody').innerHTML=lw&&lw[0]>=ws?`<p style="margin:0;font-size:28px;font-weight:800">${fW(+lw[1])}</p><p class="sub" style="margin:4px 0 0">${pw?`${+lw[1]-+pw[1]>0?'Subiste':'Bajaste'} ${num1(Math.abs(toW(+lw[1]-+pw[1])))} ${wU()} frente al ${fmtD(pw[0])}`:'Primer registro'}</p>`:'<p class="sub" style="margin:0">No registraste tu peso esta semana. Lo puedes hacer en Perfil.</p>';
   const q=Q[(S.qi+3)%Q.length];$('#wQ').textContent=q[0];$('#wQw').textContent=`${q[1]} · ${q[2]}`;
 }
 
@@ -1136,22 +1252,24 @@ function renderCal(){
   const off=(start.getDay()+6)%7;
   let h=['L','M','X','J','V','S','D'].map(d=>`<span class="dw">${d}</span>`).join('');
   for(let i=0;i<off;i++)h+='<button class="pad" tabindex="-1" aria-hidden="true"></button>';
-  let tr=0,sk=0;
+  let tr=0,sk=0,gr=0;
   for(let d=1;d<=nd;d++){
     const k=ymd(new Date(yy,mm-1,d)),n=mp.has(k)?mp.get(k).size:0;
-    let cls=n?'tr':(k>t?'fu':(k>=first&&days.length?'sk':'fu'));
-    if(n)tr++;else if(cls==='sk')sk++;
+    const ill=!n&&isSick(k);
+    let cls=n?'tr':ill?'sick':(k>t?'fu':(k>=first&&days.length?'sk':'fu'));
+    if(n)tr++;else if(ill&&k<=t)gr++;else if(cls==='sk')sk++;
     if(k===t)cls+=' td';if(k===S.day)cls+=' sel';
     h+=`<button class="${cls}" data-day="${k}" aria-label="${esc(fmtD(k))}${n?', '+n+' máquinas':''}">${d}${n?`<small>${n}</small>`:''}</button>`;
   }
   $('#cal').innerHTML=h;
-  let streak=0;{let d=mp.has(t)?t:addD(t,-1);while(mp.has(d)){streak++;d=addD(d,-1)}}
-  let wks=0;{const has=k=>days.some(x=>wk(x)===k);let d=wk(t);if(!has(d))d=addD(d,-7);while(has(d)){wks++;d=addD(d,-7)}}
-  $('#ckpis').innerHTML=[['Entrenaste',tr,'días este mes'],['Sin entrenar',sk,'días este mes'],['Racha',streak,streak===1?'día seguido':'días seguidos'],['Constancia',wks,wks===1?'semana seguida':'semanas seguidas']]
+  let streak=0;{let d=(mp.has(t)||isSick(t))?t:addD(t,-1),g=0;while((mp.has(d)||isSick(d))&&g++<2000){if(mp.has(d))streak++;d=addD(d,-1)}}
+  let wks=0;{const tw=k=>days.some(x=>wk(x)===k),has=k=>tw(k)||[0,1,2,3,4,5,6].some(i=>isSick(addD(k,i)));let d=wk(t);if(!has(d))d=addD(d,-7);let g=0;while(has(d)&&g++<500){if(tw(d))wks++;d=addD(d,-7)}}
+  $('#ckpis').innerHTML=[['Entrenaste',tr,'días este mes'],['Sin entrenar',sk,gr?`días este mes, sin contar ${gr} con gripa`:'días este mes'],['Racha',streak,streak===1?'día seguido':'días seguidos'],['Constancia',wks,wks===1?'semana seguida':'semanas seguidas']]
     .map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
   const sel=S.day,ids=mp.has(sel)?[...mp.get(sel)]:[];
   $('#dayTitle').textContent=cap(pd(sel).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}));
-  $('#dayList').innerHTML=ids.length?ids.map(id=>{const m=S.m.get(id),s=sessions(id).find(x=>x.d===sel);return s?`<button data-id="${esc(id)}" data-d="${sel}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}</div><div><b>${esc(m.name)}</b><small>${esc(sumTxt(m,s))}</small></div></button>`:''}).join(''):`<p class="sub" style="margin:0">${sel>t?'Todavía no llega este día.':'No registraste entrenamiento este día.'}</p>`;
+  const sickTxt=isSick(sel)?'Estuviste con gripa este día.':'';
+  $('#dayList').innerHTML=(sickTxt&&ids.length?`<p class="sub" style="margin:0 0 6px;color:#8fc7ee">${sickTxt}</p>`:'')+(ids.length?ids.map(id=>{const m=S.m.get(id),s=sessions(id).find(x=>x.d===sel);return s?`<button data-id="${esc(id)}" data-d="${sel}"><div class="ic" ${tile(m)}>${icSVG(m.ic)}</div><div><b>${esc(m.name)}</b><small>${esc(sumTxt(m,s))}</small></div></button>`:''}).join(''):`<p class="sub" style="margin:0">${sickTxt||(sel>t?'Todavía no llega este día.':'No registraste entrenamiento este día.')}</p>`);
 }
 
 /* gráficas */
@@ -1193,7 +1311,7 @@ function draw(svg){
 }
 
 /* vistas */
-const VIEWS={maq:'#vList',det:'#vDet',rut:'#vRut',sem:'#vSem',prog:'#vProg',cal:'#vCal'};
+const VIEWS={maq:'#vList',det:'#vDet',rut:'#vRut',sem:'#vSem',prog:'#vProg',cal:'#vCal',perf:'#vPerf'};
 function showView(v){
   for(const[k,s]of Object.entries(VIEWS))$(s).hidden=k!==v;
   const tab=v==='det'?S.tab:v;
@@ -1208,6 +1326,7 @@ function render(){
   if(S.tab==='sem')renderSem();
   if(S.tab==='prog')renderProg();
   if(S.tab==='cal')renderCal();
+  if(S.tab==='perf'){renderHealth();renderBody();renderMed();renderHHist()}
 }
 
 /* temporizador de descanso */
@@ -1356,6 +1475,7 @@ $('#imp').addEventListener('change',async e=>{
     for(const[k,v]of Object.entries(d.l))S.l.set(k,v);
     if(d.b&&typeof d.b==='object'){if(+d.b.h)S.body.h=+d.b.h;if(d.b.w&&typeof d.b.w==='object')Object.assign(S.body.w,d.b.w);if(d.b.med&&typeof d.b.med==='object')Object.assign(S.body.med,d.b.med)}
     if(d.r&&ROUT.some(r=>r.id===d.r.active))S.rut.active=d.r.active;
+    if(d.h&&typeof d.h==='object'){const ids=new Set([...S.hl.sick,...S.hl.inj].map(x=>x.id));for(const x of(d.h.sick||[]))if(x&&x.from&&x.to&&!ids.has(x.id))S.hl.sick.push(x);for(const x of(d.h.inj||[]))if(x&&ZONES[x.z]&&!ids.has(x.id))S.hl.inj.push(x)}
     save();render();$('#bkmsg').textContent=`Respaldo importado: ${Object.keys(d.m).length} máquinas.`;
   }catch(err){$('#bkmsg').textContent='Ese archivo no parece un respaldo de Mi gym.'}
   e.target.value='';
@@ -1434,6 +1554,46 @@ $('#medSave').addEventListener('click',()=>{
 $('#medPick').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b){S.medk=b.dataset.mk;renderMed()}});
 
 /* inicio: sábado y domingo abre el resumen semanal */
+/* eventos de gripa y lesión */
+$('#iZone').innerHTML=Object.entries(ZONES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+let sDays=3,iSide='der';
+function paintSick(){for(const b of $$('#sDays button'))b.setAttribute('aria-pressed',+b.dataset.n===sDays)}
+function paintInj(){
+  const z=$('#iZone').value;$('#iSideBox').hidden=!ZONES[z][1];
+  for(const b of $$('#iSide button'))b.setAttribute('aria-pressed',b.dataset.s===iSide);
+  const ms=[...S.m.values()].filter(m=>zonesOf(m).includes(z)).map(m=>m.name);
+  $('#iCount').textContent=ms.length?`Van a salir con símbolo de cuidado: ${listY(ms.slice(0,6))}${ms.length>6?' y '+(ms.length-6)+' más':''}.`:'Ninguna de tus máquinas actuales carga esa zona.';
+}
+$('#btnSick').addEventListener('click',()=>{const a=activeSick();$('#sFrom').value=a?a.from:today();sDays=a?Math.min(7,Math.round((pd(a.to)-pd(a.from))/864e5)+1):3;paintSick();$('#dSick').showModal()});
+$('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){sDays=+b.dataset.n;paintSick()}});
+$('#sCancel').addEventListener('click',()=>$('#dSick').close());
+$('#fSick').addEventListener('submit',e=>{
+  e.preventDefault();const from=$('#sFrom').value||today(),to=addD(from,sDays-1);
+  S.hl.sick=S.hl.sick.filter(x=>x.to<from||x.from>to);
+  S.hl.sick.push({id:rid(),from,to});save();$('#dSick').close();render();
+});
+$('#btnInj').addEventListener('click',()=>{$('#iFrom').value=today();$('#iNote').value='';iSide='der';paintInj();$('#dInj').showModal()});
+$('#iZone').addEventListener('change',paintInj);
+$('#iSide').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){iSide=b.dataset.s;paintInj()}});
+$('#iCancel').addEventListener('click',()=>$('#dInj').close());
+$('#fInj').addEventListener('submit',e=>{
+  e.preventDefault();const z=$('#iZone').value;
+  S.hl.inj.push({id:rid(),z,side:ZONES[z][1]?iSide:null,from:$('#iFrom').value||today(),to:null,note:$('#iNote').value.trim()});
+  save();$('#dInj').close();render();
+});
+$('#hMini').addEventListener('click',e=>{if(e.target.closest('[data-goto]')){S.tab='perf';S.cur=null;showView('perf');render();window.scrollTo(0,0)}});
+$('#hState').addEventListener('click',e=>{
+  const t=today(),y=addD(t,-1);
+  const hs=e.target.closest('[data-hs]');
+  if(hs){
+    if(hs.dataset.hs==='ok'){const a=activeSick();if(a){if(a.from<=y)a.to=y;else S.hl.sick=S.hl.sick.filter(x=>x!==a)}}
+    else{const b=sickBack();if(b)b.ack=1}
+    save();render();return;
+  }
+  const hi=e.target.closest('[data-hi]');if(hi){const i=S.hl.inj.find(x=>x.id===hi.dataset.hi);if(i){i.to=t;save();render()}}
+});
+$('#hHist').addEventListener('click',e=>{const b=e.target.closest('[data-hdel]');if(!b)return;const id=b.dataset.hdel;S.hl.sick=S.hl.sick.filter(x=>x.id!==id);S.hl.inj=S.hl.inj.filter(x=>x.id!==id);save();render()});
+
 load();paintUnits();showQuote();
 if(S.migrated){save();note(`Corregí el grupo muscular de ${S.migrated} ${S.migrated===1?'máquina':'máquinas'} para que coincida con el ejercicio.`);setTimeout(()=>note(''),7000)}
 {const dw=new Date().getDay();if(dw===6||dw===0)S.tab='sem'}
